@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المخطط التفاعلي | Mohamad SH Vertex Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .room-zone {
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .room-zone:hover {
+      filter: brightness(1.12);
+    }
+    .room-active {
+      stroke: #38bdf8 !important;
+      stroke-width: 3.5 !important;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+    }
+    .pulse-dot {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-semibold tracking-wide text-sky-400">MOHAMAD SH VERTEX STUDIO</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-white">جناح السكاي الفاخر — مخطط تفاعلي</h1>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <span class="px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
+          المساحة الكلية: <strong class="text-sky-400">145 م²</strong>
+        </span>
+        <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">
+          متاح للحجز
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- عمود المخطط التفاعلي -->
+    <section class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl">
+      <!-- شريط أوضاع العرض -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+          <button id="mode-layout" onclick="setViewMode('layout')" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition">
+            الفرش والتوزيع
+          </button>
+          <button id="mode-area" onclick="setViewMode('area')" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+            المساحات والأبعاد
+          </button>
+          <button id="mode-status" onclick="setViewMode('status')" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+            حالة الأقسام
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-400">انقر أو المس أي قسم لعرض التفاصيل</p>
+      </div>
+
+      <!-- المخطط الهندسي التفاعلي SVG -->
+      <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 p-2 sm:p-4">
+        <svg id="floorplan-svg" viewBox="0 0 800 500" class="w-full h-auto select-none">
+          <!-- شبكة خلفية معمارية -->
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6" />
+            </pattern>
+          </defs>
+          <rect width="800" height="500" fill="url(#grid)" />
+
+          <!-- الإطار الخارجي للوحدة -->
+          <rect x="40" y="35" width="720" height="430" rx="8" fill="none" stroke="#475569" stroke-width="4" />
+
+          <!-- 1. الصالة والاستقبال -->
+          <g id="zone-living" class="room-zone" onclick="selectRoom('living')">
+            <rect id="rect-living" x="48" y="43" width="372" height="245" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <!-- عناصر الفرش التوضيحية -->
+            <g class="furniture-layer" opacity="0.85">
+              <rect x="75" y="75" width="110" height="26" rx="5" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5" />
+              <rect x="75" y="220" width="135" height="30" rx="5" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5" />
+              <rect x="105" y="132" width="85" height="55" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-dasharray="4 3" />
+              <circle cx="345" cy="160" r="36" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
+            </g>
+            <text id="label-living-title" x="234" y="152" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">الاستقبال والصالة</text>
+            <text id="label-living-sub" x="234" y="176" text-anchor="middle" fill="#94a3b8" font-size="13">48 م² • إطلالة بانورامية</text>
+            <circle cx="234" cy="118" r="6" fill="#38bdf8" class="pulse-dot" />
+          </g>
+
+          <!-- 2. الجناح الرئيسي (Master Suite) -->
+          <g id="zone-master" class="room-zone" onclick="selectRoom('master')">
+            <rect id="rect-master" x="424" y="43" width="328" height="245" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <g class="furniture-layer" opacity="0.85">
+              <rect x="615" y="70" width="115" height="95" rx="6" fill="#a78bfa" fill-opacity="0.22" stroke="#a78bfa" stroke-width="1.5" />
+              <rect x="625" y="62" width="95" height="12" rx="3" fill="#a78bfa" fill-opacity="0.45" />
+              <rect x="445" y="62" width="110" height="32" rx="4" fill="#334155" stroke="#64748b" />
+            </g>
+            <text id="label-master-title" x="588" y="152" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">الجناح الرئيسي</text>
+            <text id="label-master-sub" x="588" y="176" text-anchor="middle" fill="#94a3b8" font-size="13">36 م² • حمام خاص + غرفة ملابس</text>
+            <circle cx="588" cy="118" r="6" fill="#a78bfa" class="pulse-dot" />
+          </g>
+
+          <!-- 3. المطبخ العصري -->
+          <g id="zone-kitchen" class="room-zone" onclick="selectRoom('kitchen')">
+            <rect id="rect-kitchen" x="48" y="292" width="240" height="165" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <g class="furniture-layer" opacity="0.85">
+              <rect x="58" y="302" width="220" height="24" rx="3" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="1.5" />
+              <rect x="115" y="365" width="105" height="42" rx="5" fill="#f59e0b" fill-opacity="0.28" stroke="#f59e0b" stroke-width="1.5" />
+            </g>
+            <text id="label-kitchen-title" x="168" y="348" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">المطبخ المفتوح</text>
+            <text id="label-kitchen-sub" x="168" y="368" text-anchor="middle" fill="#94a3b8" font-size="12">22 م² • جزيرة تحضير</text>
+          </g>
+
+          <!-- 4. غرفة نوم / مكتب عمل -->
+          <g id="zone-study" class="room-zone" onclick="selectRoom('study')">
+            <rect id="rect-study" x="292" y="292" width="235" height="165" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <g class="furniture-layer" opacity="0.85">
+              <rect x="315" y="315" width="90" height="32" rx="4" fill="#34d399" fill-opacity="0.22" stroke="#34d399" stroke-width="1.5" />
+              <circle cx="360" cy="360" r="14" fill="#34d399" fill-opacity="0.3" stroke="#34d399" />
+            </g>
+            <text id="label-study-title" x="410" y="405" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">غرفة عمل / ضيوف</text>
+            <text id="label-study-sub" x="410" y="425" text-anchor="middle" fill="#94a3b8" font-size="12">21 م² • عزل صوتي</text>
+          </g>
+
+          <!-- 5. الشرفة والحمامات -->
+          <g id="zone-balcony" class="room-zone" onclick="selectRoom('balcony')">
+            <rect id="rect-balcony" x="531" y="292" width="221" height="165" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <g class="furniture-layer" opacity="0.85">
+              <circle cx="640" cy="340" r="22" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" />
+              <circle cx="605" cy="340" r="8" fill="#38bdf8" fill-opacity="0.35" />
+              <circle cx="675" cy="340" r="8" fill="#38bdf8" fill-opacity="0.35" />
+            </g>
+            <text id="label-balcony-title" x="641" y="395" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="800">الشرفة والخدمات</text>
+            <text id="label-balcony-sub" x="641" y="415" text-anchor="middle" fill="#94a3b8" font-size="12">18 م² • جلسة خارجية</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- شريط أزرار سريع للغرف على الهواتف -->
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button onclick="selectRoom('living')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">الاستقبال</button>
+        <button onclick="selectRoom('master')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">الجناح الرئيسي</button>
+        <button onclick="selectRoom('kitchen')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">المطبخ</button>
+        <button onclick="selectRoom('study')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">غرفة العمل</button>
+        <button onclick="selectRoom('balcony')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">الشرفة</button>
+      </div>
+    </section>
+
+    <!-- بطاقة تفاصيل القسم المحدد -->
+    <aside id="details-card" class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span id="room-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          متاح
+        </span>
+        <span id="room-area" class="text-sm font-extrabold text-white bg-slate-800 px-3 py-1 rounded-lg">
+          48 م²
+        </span>
+      </div>
+
+      <div>
+        <h2 id="room-title" class="text-xl font-extrabold text-white">الاستقبال والصالة</h2>
+        <p id="room-dimensions" class="text-xs text-slate-400 mt-0.5">الأبعاد التقريبية: 8.0م × 6.0م</p>
+      </div>
+
+      <p id="room-desc" class="text-sm text-slate-300 leading-relaxed">
+        مساحة استقبال رحبة بتوزيع مرن يجمع بين منطقة الضيافة الرسمية وطاولة الطعام، مع نوافذ واسعة تمنح إضاءة طبيعية طوال اليوم.
+      </p>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+        <div class="text-xs font-bold text-slate-400">أبرز التجهيزات والمواصفات:</div>
+        <ul id="room-features" class="text-xs text-slate-200 space-y-1.5 list-disc list-inside">
+          <li>أرضيات بورسلان حديثة عالية الجودة</li>
+          <li>تأسيس تكييف مركزي وإضاءة مخفية</li>
+          <li>اتصال مباشر بالمطبخ والشرفة</li>
+        </ul>
+      </div>
+
+      <a id="whatsapp-cta" href="https://wa.me/96100000000?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AE%D8%B7%D8%B7%20%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84%D9%8A." target="_blank" rel="noopener noreferrer"
+         class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+        <span>احجز معاينة أو اطلب عرض سعر</span>
+      </a>
+    </aside>
+
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-400">
+    تم التصميم والتطوير التفاعلي بواسطة <strong class="text-slate-200">Mohamad SH Vertex Studio</strong> — مشروع التجربة الرقمية التفاعلية
+  </footer>
+
+  <script>
+    const roomsData = {
+      living: {
+        title: "الاستقبال والصالة",
+        area: "48 م²",
+        dimensions: "الأبعاد التقريبية: 8.0م × 6.0م",
+        status: "متاح",
+        statusColor: "emerald",
+        desc: "مساحة استقبال رحبة بتوزيع مرن يجمع بين منطقة الضيافة الرسمية وطاولة الطعام، مع نوافذ واسعة تمنح إضاءة طبيعية طوال اليوم.",
+        features: [
+          "أرضيات بورسلان حديثة عالية الجودة",
+          "تأسيس تكييف مركزي وإضاءة مخفية",
+          "اتصال مباشر بالمطبخ والشرفة"
+        ]
+      },
+      master: {
+        title: "الجناح الرئيسي",
+        area: "36 م²",
+        dimensions: "الأبعاد التقريبية: 7.2م × 5.0م",
+        status: "متاح",
+        statusColor: "emerald",
+        desc: "جناح نوم متكامل الخصوصية يضم غرفة ملابس مستقلة وحماماً خاصاً بتشطيب عصري هادئ.",
+        features: [
+          "غرفة ملابس (Dressing Room) منظمة",
+          "حمام ماستر بتجهيزات صحية متكاملة",
+          "إضاءة ليلية هادئة وعزل حراري وصوتي"
+        ]
+      },
+      kitchen: {
+        title: "المطبخ المفتوح",
+        area: "22 م²",
+        dimensions: "الأبعاد التقريبية: 5.5م × 4.0م",
+        status: "جاهز للتخصيص",
+        statusColor: "amber",
+        desc: "تصميم عملي يدمج بين المطبخ التحضيري وجزيرة تقديم عصرية تفتح بانسيابية نحو الصالة.",
+        features: [
+          "جزيرة رخامية للتحضير والإفطار السريع",
+          "تمديدات أجهزة كهربائية وتهوية مستقلة",
+          "مساحات تخزين علوية وسفلية واسعة"
+        ]
+      },
+      study: {
+        title: "غرفة عمل / ضيوف",
+        area: "21 م²",
+        dimensions: "الأبعاد التقريبية: 5.2م × 4.0م",
+        status: "متاح",
+        statusColor: "emerald",
+        desc: "مساحة متعددة الاستخدام تصلح كمكتب عمل هادئ عن بُعد أو غرفة إضافية لاستقبال الضيوف.",
+        features: [
+          "عزل صوتي مناسب للعمل والاجتماعات",
+          "نقاط كهرباء وشبكة موزعة بعناية",
+          "إمكانية تحويلها بسهولة إلى غرفة نوم"
+        ]
+      },
+      balcony: {
+        title: "الشرفة والخدمات",
+        area: "18 م²",
+        dimensions: "الأبعاد التقريبية: 5.0م × 3.6م",
+        status: "متاح",
+        statusColor: "emerald",
+        desc: "ركن خارجي مريح للجلسات المسائية والهواء الطلق مع منطقة خدمات مخفية بتنظيم أنيق.",
+        features: [
+          "مناسبة لجلسة خارجية أو نباتات زينة",
+          "أرضيات مقاومة للعوامل الجوية",
+          "فصل بصري وعملي عن منطقة الخدمات"
+        ]
+      }
+    };
+
+    let currentRoomId = "living";
+    let currentMode = "layout";
+
+    function selectRoom(roomId) {
+      currentRoomId = roomId;
+      const room = roomsData[roomId];
+      if (!room) return;
+
+      document.querySelectorAll(".room-zone").forEach(el => el.classList.remove("room-active"));
+      const activeZone = document.getElementById(`zone-${roomId}`);
+      if (activeZone) activeZone.classList.add("room-active");
+
+      document.getElementById("room-title").textContent = room.title;
+      document.getElementById("room-area").textContent = room.area;
+      document.getElementById("room-dimensions").textContent = room.dimensions;
+      document.getElementById("room-desc").textContent = room.desc;
+
+      const badge = document.getElementById("room-badge");
+      badge.textContent = room.status;
+      badge.className = room.statusColor === "amber"
+        ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"
+        : "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+
+      const featuresList = document.getElementById("room-features");
+      featuresList.innerHTML = room.features.map(f => `<li>${f}</li>`).join("");
+
+      const waMsg = encodeURIComponent(`مرحباً، أرغب بالاستفسار عن قسم (${room.title} - ${room.area}) في المخطط التفاعلي.`);
+      document.getElementById("whatsapp-cta").href = `https://wa.me/96100000000?text=${waMsg}`;
+    }
+
+    function setViewMode(mode) {
+      currentMode = mode;
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.className = "mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition";
+      });
+      const activeBtn = document.getElementById(`mode-${mode}`);
+      if (activeBtn) {
+        activeBtn.className = "mode-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-500 text-slate-950 transition";
+      }
+
+      const furnitureLayers = document.querySelectorAll(".furniture-layer");
+      furnitureLayers.forEach(layer => {
+        layer.style.display = mode === "layout" ? "block" : "none";
+      });
+
+      Object.keys(roomsData).forEach(key => {
+        const rect = document.getElementById(`rect-${key}`);
+        const subLabel = document.getElementById(`label-${key}-sub`);
+        const data = roomsData[key];
+
+        if (!rect || !subLabel) return;
+
+        if (mode === "layout") {
+          rect.setAttribute("fill", "#1e293b");
+          subLabel.textContent = `${data.area} • ${data.features[0]}`;
+        } else if (mode === "area") {
+          rect.setAttribute("fill", "#0f172a");
+          subLabel.textContent = `${data.area} | ${data.dimensions}`;
+        } else if (mode === "status") {
+          rect.setAttribute("fill", data.statusColor === "amber" ? "#451a03" : "#064e3b");
+          subLabel.textContent = `الحالة: ${data.status} (${data.area})`;
+        }
+      });
+    }
+
+    // تهيئة الصفحة عند التحميل
+    selectRoom("living");
+  </script>
+</body>
+</html>
